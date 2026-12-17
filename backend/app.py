@@ -5,6 +5,8 @@ import json
 import os
 import io
 import gdown
+import moviepy.editor as mp
+from moviepy.video.fx import resize
 
 app = Flask(__name__)
 CORS(app)
@@ -12,7 +14,7 @@ CORS(app)
 selections = []
 game_counts = Counter()
 
-# --- Téléchargement automatique des vidéos depuis Google Drive ---
+# --- Assets depuis Google Drive ---
 DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1PkBlcRT1sSfgj2BIGTdk_lkrYHu6Fcan"
 ASSETS_DIR = "/opt/render/project/src/assets"
 
@@ -26,7 +28,7 @@ def ensure_assets():
     print("Téléchargement terminé")
 
 ensure_assets()
-# ------------------------------------------------------------------
+# -----------------------------------
 
 @app.route("/")
 def home():
@@ -80,6 +82,75 @@ def get_stats():
         "total_selections": total,
         "stats": stats
     })
+
+def get_layout(n, W=1080, H=1920):
+    if n == 1:
+        return [(W//2 - 300, 700)]
+    cols = 2
+    rows = (n + 1) // 2
+    positions = []
+    clip_w = 420
+    clip_h = 236
+    spacing_x = 40
+    spacing_y = 80
+    start_y = 620 if n <= 6 else 540
+    total_w = cols * clip_w + (cols - 1) * spacing_x
+    start_x = (W - total_w) // 2
+    for i in range(n):
+        row = i // cols
+        col = i % cols
+        x = start_x + col * (clip_w + spacing_x)
+        y = start_y + row * (clip_h + spacing_y)
+        positions.append((x, y))
+    if n == 4:
+        positions = [(W//2 - 210, 700), (W//2 - 210, 1020), (W//2 - 210, 1340), (W//2 - 210, 1660)]
+    if n == 7:
+        positions = [
+            (start_x, start_y), (start_x + clip_w + spacing_x, start_y),
+            (start_x, start_y + clip_h + spacing_y), (start_x + clip_w + spacing_x, start_y + clip_h + spacing_y),
+            (start_x, start_y + 2*(clip_h + spacing_y)), (start_x + clip_w + spacing_x, start_y + 2*(clip_h + spacing_y)),
+            (W//2 - 210, start_y + 3*(clip_h + spacing_y))
+        ]
+    return positions[:n]
+
+def generate_card_bytes(game_ids, pseudo, template_path, clips_dir):
+    template = mp.VideoFileClip(template_path)
+    duration = template.duration
+    W, H = template.size
+
+    clips = []
+    positions = get_layout(len(game_ids), W, H)
+
+    for i, gid in enumerate(game_ids):
+        clip_path = os.path.join(clips_dir, f"{gid}.mp4")
+        if not os.path.exists(clip_path):
+            continue
+        clip = mp.VideoFileClip(clip_path).subclip(0, min(30, duration))
+        clip = clip.resize(width=420)
+        x, y = positions[i]
+        clip = clip.set_position((x, y)).set_duration(duration)
+        clips.append(clip)
+
+        # Titre du jeu
+        title = mp.TextClip(f"★ {gid.replace('-', ' ').title()}", fontsize=36, color='white',
+                            font='DejaVuSans-Bold', stroke_color='black', stroke_width=3)
+        title = title.set_position((x, y - 50)).set_duration(duration)
+        clips.append(title)
+
+    # Sous-titre
+    subtitle = mp.TextClip(f"La sélection de {pseudo}", fontsize=42, color='white',
+                           font='DejaVuSans-Bold', stroke_color='black', stroke_width=3)
+    subtitle = subtitle.set_position(('center', 280)).set_duration(duration)
+    clips.append(subtitle)
+
+    final = mp.CompositeVideoClip([template] + clips)
+    final = final.set_duration(duration)
+
+    buffer = io.BytesIO()
+    final.write_videofile(buffer, codec='libx264', audio_codec='aac', temp_audiofile='temp-audio.m4a', remove_temp=True, logger=None)
+    buffer.seek(0)
+    return buffer.getvalue()
+
 @app.route("/generate", methods=["POST"])
 def generate():
     data = request.get_json()
@@ -88,8 +159,7 @@ def generate():
 
     pseudo = str(data.get("pseudo", "Joueur"))[:18].strip() or "Joueur"
     game_ids = [str(g) for g in data["games"] if g]
-    n = len(game_ids)
-    if not 1 <= n <= 12:
+    if not 1 <= len(game_ids) <= 12:
         return jsonify({"error": "Entre 1 et 12 jeux"}), 400
 
     TEMPLATE = os.path.join(ASSETS_DIR, "template.mp4")
@@ -99,11 +169,7 @@ def generate():
         return jsonify({"error": "Template vidéo manquant. Vérifie le dossier Drive."}), 500
 
     try:
-        import sys
-        sys.path.append(os.path.dirname(__file__))
-        from generate_logic import generate_card_bytes
         video_bytes = generate_card_bytes(game_ids, pseudo, TEMPLATE, CLIPS_DIR)
-        
         return send_file(
             io.BytesIO(video_bytes),
             mimetype="video/mp4",
