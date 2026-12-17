@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>TGA 2026 - Ma sélection</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0a0e27 url("bg_frame.png") center top / cover no-repeat fixed;
+      color: #eee;
+      margin: 0;
+      padding-bottom: 110px;
+    }
+    .logo {
+      font-size: 2.4em;
+      font-weight: 800;
+      text-align: center;
+      margin: 20px 0 8px;
+      color: #ffcc00;
+      text-shadow: 0 0 12px #000, 0 0 24px #000, 0 2px 4px #000;
+      background: rgba(0,0,0,0.55);
+      display: inline-block;
+      padding: 8px 28px;
+      border-radius: 12px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .guide {
+      max-width: 800px;
+      margin: 180px auto 25px;
+      text-align: center;
+      color: #fff;
+      line-height: 1.5;
+      padding: 14px 22px;
+      background: rgba(0,0,0,0.55);
+      border-radius: 10px;
+      text-shadow: 0 1px 3px #000;
+      font-size: 1.15rem;
+    }
+    .example {
+      max-width: 420px;
+      margin: 0 auto 35px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      background: #000;
+    }
+    .example video { width: 100%; display: block; }
+    .example div {
+      background: #111;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.85em;
+      color: #aaa;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+    .game {
+      background: #1a1a1a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #333;
+      position: relative;
+    }
+    .game.selected {
+      border-color: #ffcc00;
+      box-shadow: 0 0 12px rgba(255, 204, 0, 0.35);
+    }
+    .thumb {
+      position: relative;
+      cursor: pointer;
+      background: #000;
+    }
+    .thumb img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.55);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+    }
+    .game h3 {
+      margin: 12px 48px 14px;
+      font-size: 1em;
+      text-align: center;
+    }
+    .checkbox {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      width: 26px;
+      height: 26px;
+      border: 2px solid #555;
+      border-radius: 4px;
+      background: rgba(0,0,0,0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffcc00;
+      font-weight: bold;
+    }
+    .game.selected .checkbox {
+      background: #ffcc00;
+      color: #000;
+      border-color: #ffcc00;
+    }
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #111;
+      border-top: 1px solid #333;
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 50;
+    }
+    #pseudo {
+      flex: 1;
+      max-width: 260px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #222;
+      color: #fff;
+    }
+    #generate {
+      background: #ffcc00;
+      color: #000;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #generate:disabled {
+      background: #444;
+      color: #888;
+    }
+    #scrollBtn {
+      position: fixed;
+      bottom: 95px;
+      right: 18px;
+      background: #222;
+      color: #ffcc00;
+      border: 2px solid #ffcc00;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 1.4em;
+      cursor: pointer;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lang-switch {
+      position: fixed;
+      top: 15px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+    }
+    .lang-switch button {
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      border: 1px solid #ffcc00;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.85em;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .lang-switch button.active {
+      background: #ffcc00;
+      color: #000;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      position: relative;
+      width: 90%;
+      max-width: 900px;
+    }
+    .modal iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: none;
+    }
+    .close-modal {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 28px;
+      cursor: pointer;
+    }
+    #summary {
+      display: none;
+      max-width: 600px;
+      margin: 200px auto 40px;
+      background: #1a1a1a;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+    }
+  
+    .counter {
+      font-size: 1.7rem !important;
+      font-weight: bold !important;
+      color: #ffd700 !important;
+    }
+    #pseudo {
+      font-size: 1.25rem !important;
+      border: 2px solid #ffd700 !important;
+      padding: 12px 16px !important;
+    }
+    #generate {
+      font-size: 1.3rem !important;
+      padding: 12px 26px !important;
+    }
+
+    @media (max-width: 700px) {
+      .sticky-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .counter {
+        order: 1;
+        width: 100%;
+        text-align: center;
+        font-size: 1.4rem !important;
+        min-width: auto;
+      }
+      #pseudo {
+        order: 2;
+        flex: 1 1 140px;
+        max-width: none;
+        font-size: 1.1rem !important;
+        padding: 10px 12px !important;
+      }
+      #generate {
+        order: 3;
+        flex: 1 1 140px;
+        font-size: 1.15rem !important;
+        padding: 10px 16px !important;
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 480px) {
+      .sticky-bar {
+        gap: 6px;
+      }
+      .counter {
+        font-size: 1.3rem !important;
+      }
+      #pseudo, #generate {
+        font-size: 1rem !important;
+      }
+    }
+
+    #sum-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    #sum-list li {
+      position: relative;
+      padding-left: 28px;
+      margin: 8px 0;
+    }
+    #sum-list li::before {
+      content: "★";
+      position: absolute;
+      left: 0;
+      color: #ffd700;
+      font-size: 1.2em;
+    }
+</style>
+</head>
+<body>
+  <div class="lang-switch">
+    <button id="btnFR" class="active">FR</button>
+    <button id="btnEN">EN</button>
+  </div>
+
+  <div id="selection-page">
+        <p class="guide">Sélectionnez vos coups de cœur parmi les jeux présentés dans les Game Awards 2026 et créez votre carte personnalisée.<br>Tout gratuit, tout pour le flex sur vos réseaux.</p>
+    <div class="example">
+      <img id="example-img" src="preview_4clips.png" alt="Exemple de carte générée" style="width:100%; display:block;">
+      <div id="example-caption">Exemple de carte</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="summary">
+    <h2>Récapitulatif de ta sélection</h2>
+    <p><span id="sum-pseudo-label">Pseudo</span> : <strong id="sum-pseudo"></strong></p>
+    <ul id="sum-list" style="text-align:left; max-width:400px; margin:20px auto;"></ul>
+    <div id="stats-box" style="max-width:420px; margin:20px auto; background:rgba(0,0,0,0.65); padding:15px; border-radius:10px; border:1px solid #ffcc00;">
+      <h3 id="stats-title" style="margin:0 0 6px; color:#ffcc00; text-align:center; font-size:1.05em;">Répartition des choix</h3>
+      <p id="stats-legend" style="margin:0 0 12px; font-size:0.82em; color:#ccc; text-align:center; font-style:italic;"></p>
+      <div id="stats-content"></div>
+    </div>
+    <button id="back">← Modifier mes choix</button>
+    <button id="confirm" style="margin-left:15px; background:#ffcc00; color:#000; border:none; padding:10px 20px; border-radius:8px; font-weight:700;">Générer la carte</button>
+  </div>
+
+  <button id="scrollBtn">↓</button>
+
+  <div class="modal" id="videoModal">
+    <div class="modal-content">
+      <button class="close-modal" id="closeModal">✕</button>
+      <iframe id="modalIframe" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="counter" style="display:flex; align-items:center; gap:15px;">
+      Choix : <span id="count">0</span> / 12
+      <button id="reset" style="background:rgba(255,255,255,0.15); color:#fff; border:1px solid #666; padding:6px 12px; border-radius:6px; font-size:0.85em; cursor:pointer;">Réinitialiser</button>
+    </div>
+    <input type="text" id="pseudo" placeholder="Ton pseudo (obligatoire)" maxlength="18">
+    <button id="generate" disabled>Générer ma carte</button>
+  </div>
+
+  <script>
+    const i18n = {
+      fr: {
+        title: "THE GAME AWARDS 2026",
+        guide: "Sélectionnez vos coups de cœur parmi les jeux présentés dans les Game Awards 2026 et créez votre carte personnalisée.<br>Tout gratuit, tout pour le flex sur vos réseaux.",
+        example: "Exemple de carte",
+        pseudo: "Ton pseudo (obligatoire)",
+        counter: "Choix",
+        generate: "Générer ma carte",
+        summaryTitle: "Récapitulatif de ta sélection",
+        statsTitle: "Répartition des choix",
+        statsLegend: "% de personnes ont sélectionné ce jeu",
+        pseudoLabel: "Pseudo",
+        back: "← Modifier mes choix",
+        confirm: "Générer la carte",
+        scrollDown: "↓",
+        scrollUp: "↑",
+        reset: "Réinitialiser"
+      },
+      en: {
+        title: "THE GAME AWARDS 2026",
+        guide: "Select your favorite games from The Game Awards 2026 and create your personalized card.<br>Completely free, perfect to flex on your socials.",
+        example: "Card example",
+        pseudo: "Your username (required)",
+        counter: "Choices",
+        generate: "Generate my card",
+        summaryTitle: "Summary of your selection",
+        statsTitle: "Choice distribution",
+        statsLegend: "% of people selected this game",
+        pseudoLabel: "Username",
+        back: "← Edit my choices",
+        confirm: "Generate the card",
+        scrollDown: "↓",
+        scrollUp: "↑",
+        reset: "Reset"
+      }
+    };
+
+    
+    // === CONFIGURATION API ===
+    // En local : "http://localhost:5000"
+    // Une fois déployé sur Render : remplace par l'URL de ton service (ex: "https://tga2026-backend.onrender.com")
+    const API_BASE = "http://localhost:5000";
+
+    let currentLang = navigator.language.startsWith("fr") ? "fr" : "en";
+
+    function applyLanguage() {
+      const t = i18n[currentLang];
+            document.querySelector(".guide").innerHTML = t.guide;
+      document.getElementById("example-caption").textContent = t.example;
+      document.getElementById("example-img").src = (currentLang === "en") ? "preview_4clips_en.png?v=2" : "preview_4clips.png";
+      document.getElementById("pseudo").placeholder = t.pseudo;
+      document.querySelector(".counter").childNodes[0].textContent = t.counter + " : ";
+      document.getElementById("generate").textContent = t.generate;
+      document.querySelector("#summary h2").textContent = t.summaryTitle;
+      document.getElementById("sum-pseudo-label").textContent = t.pseudoLabel;
+      if (lockedPseudo) document.getElementById("sum-pseudo").textContent = lockedPseudo;
+      document.getElementById("stats-title").textContent = t.statsTitle;
+      document.getElementById("stats-legend").textContent = t.statsLegend;
+      document.getElementById("back").textContent = t.back;
+      document.getElementById("confirm").textContent = t.confirm;
+      document.getElementById("reset").textContent = t.reset;
+      const nearBottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 150;
+      document.getElementById("scrollBtn").innerHTML = nearBottom ? t.scrollUp : t.scrollDown;
+      document.getElementById("btnFR").classList.toggle("active", currentLang === "fr");
+      document.getElementById("btnEN").classList.toggle("active", currentLang === "en");
+    }
+
+    // Real trailers where known, placeholders removed for known ones
+    const games = [
+      { id: "c2135", name: "C2135", trailer: "a-E31yadp24" },
+      { id: "besiege-together", name: "Besiege Together", trailer: "jxJPfiAYMtE" },
+      { id: "fall-of-sil-myrrah", name: "The Fall of Sil Myrrah", trailer: "OSNReUs7-1I" },
+      { id: "veera", name: "Veera", trailer: "Eq8RHfFwtSA" },
+      { id: "ovates-of-the-wheel", name: "Ovates of the Wheel", trailer: "W65_YgPrfX4" },
+      { id: "windblown", name: "Windblown", trailer: "lt4V2Qfu6IA" },
+      { id: "nautus", name: "Nautus", trailer: "0fE5pQAW5JY" },
+      { id: "tales-of-the-abyss-reprise", name: "Tales of the Abyss Reprise", trailer: "rcee5GEVL7g" },
+      { id: "bioshock-memento-mori", name: "BioShock Memento Mori", trailer: "T1RlMtOMBek" },
+      { id: "bioshock-remake", name: "BioShock Remake", trailer: "pu-ofqVOFwU" },
+      { id: "witcher-iv", name: "The Witcher IV", trailer: "r6D3S75RoyA" },
+      { id: "dead-rising-wreckoning", name: "Dead Rising Wreckoning", trailer: "A3R3bxqp798" },
+      { id: "witchfire", name: "Witchfire", trailer: "TPX_zvZ497s" },
+      { id: "turok-origins", name: "Turok Origins", trailer: "NKi7uBzaaA8" },
+      { id: "ffvii-revelation", name: "Final Fantasy VII Revelation", trailer: "T5qF29xPdNY" },
+      { id: "kingdom-hearts-iv", name: "Kingdom Hearts IV", trailer: "IJo8cwH2hYA" },
+      { id: "project-sanguis", name: "Project Sanguis", trailer: "nrIYwjo7lvs" },
+      { id: "codename-rain", name: "Codename Rain", trailer: "ijqLdYB8RZA" },
+      { id: "lufona", name: "Lufona: Lior’s Nocturne", trailer: "TDE94G0XQh4" },
+      { id: "metro-2039", name: "Metro 2039", trailer: "J4MvUH68_3I" },
+      { id: "duskbloods", name: "The Duskbloods", trailer: "34MQ0CIpquM" },
+      { id: "atomic-heart-cube", name: "Atomic Heart: The Cube", trailer: "K5r9tjqxaBo" },
+      { id: "lotr-legolas", name: "Lord of the Rings: Legolas", trailer: "YyH8ehquUZM" },
+      { id: "exodus", name: "Exodus", trailer: "jgs0-gmWDL4" },
+      { id: "clutch", name: "Clutch", trailer: "IO93WIFDBSI" },
+      { id: "vindictus", name: "Vindictus: Defying Fate", trailer: "tv7RjzQB-Y8" },
+      { id: "gow-laufey", name: "God of War Laufey", trailer: "wtjGNj3tBtg" },
+      { id: "simpsons-hit-run", name: "The Simpsons Hit & Run Remake", trailer: "fQPzGObO_pY" },
+      { id: "tomb-raider-atlantis", name: "Tomb Raider: Legacy of Atlantis", trailer: "NyEBIG64vD0" },
+      { id: "lords-of-the-fallen-ii", name: "Lords of the Fallen II", trailer: "vjt67gEaC_k" },
+      { id: "arknights-endfield", name: "Arknights Endfield", trailer: "7xexUq5np-8" },
+      { id: "it-takes-another-two", name: "It Takes Another Two", trailer: "c5oHb1s-aiQ" },
+      { id: "lost-order", name: "Lost Order", trailer: "YBMo9Zvdr7A" },
+      { id: "back-4-blood-2", name: "Back 4 Blood 2", trailer: "h0U7cSS6GaU" },
+      { id: "warrants", name: "Warrants: A Ready or Not Story", trailer: "MFI8Fm6PE58" },
+      { id: "silver-palace", name: "Silver Palace", trailer: "ccTIbxJbzlE" },
+      { id: "sword-and-fairy", name: "Sword & Fairy: The Twin Blades", trailer: "tfyMdo_mErc" },
+      { id: "spyro-realm-beyond", name: "Spyro: A Realm Beyond", trailer: "b1KnVnosMNc" },
+      { id: "sundown", name: "Sundown", trailer: "kncsbnkQpF0" },
+      { id: "until-dawn-2", name: "Until Dawn 2", trailer: "pYV-BmN7erY" },
+      { id: "nakwon", name: "Nakwon: Last Paradise", trailer: "rS6yV9b-rWQ" },
+      { id: "for-the-stars", name: "For the Stars", trailer: "dtNATIOes5c" },
+      { id: "armored-core", name: "Armored Core: Prisoner’s Vigil", trailer: "F5d_0lerlL8" },
+      { id: "judas", name: "Judas", trailer: "R18F2B-ApPE" },
+      { id: "cinder-city", name: "Cinder City", trailer: "Rx4V3-hKVp4" },
+      { id: "nekome", name: "Nekome: Nazi Hunter", trailer: "4A-VptuRNh4" },
+      { id: "persona-6", name: "Persona 6", trailer: "E4Gc7yBmUr8" },
+      { id: "re-veronica", name: "Resident Evil Veronica", trailer: "OaZ7g35i_MI" },
+      { id: "crossfire", name: "Crossfire", trailer: "qWvixd-9Ii4" },
+      { id: "dawnfire", name: "Dawnfire", trailer: "AyXkIBqgcNc" },
+      { id: "injustice-3", name: "Injustice 3", trailer: "gkBKupFHmWc" },
+      { id: "kotor-remake", name: "Star Wars: Knights of the Old Republic Remake", trailer: "hSjKQdxYSFI" },
+      { id: "soulframe", name: "Soulframe", trailer: "yShQhpGjqm4" },
+      { id: "ace-attorney", name: "Ace Attorney: Next Chapter", trailer: "SUa-ixDWYDw" },
+    ];
+
+    const selected = new Set();
+    let lockedPseudo = "";
+    const grid = document.getElementById("grid");
+
+    games.forEach(game => {
+      const div = document.createElement("div");
+      div.className = "game";
+      const thumbSrc = game.trailer === "placeholder" 
+        ? "https://via.placeholder.com/320x180/1a1a1a/ffcc00?text=" + encodeURIComponent(game.name)
+        : `https://img.youtube.com/vi/${game.trailer}/mqdefault.jpg`;
+      div.innerHTML = `
+        <div class="thumb" data-id="${game.trailer}">
+          <img src="${thumbSrc}" alt="${game.name}">
+          <div class="play-icon">▶</div>
+        </div>
+        <h3>${game.name}</h3>
+        <div class="checkbox" data-id="${game.id}"></div>
+      `;
+      grid.appendChild(div);
+    });
+
+    function updateUI() {
+      document.getElementById("count").textContent = selected.size;
+      document.getElementById("generate").disabled = selected.size === 0 || !document.getElementById("pseudo").value.trim();
+    }
+
+    document.querySelectorAll(".checkbox").forEach(cb => {
+      cb.onclick = () => {
+        const id = cb.dataset.id;
+        const card = cb.closest(".game");
+        if (selected.has(id)) {
+          selected.delete(id);
+          card.classList.remove("selected");
+          cb.textContent = "";
+        } else if (selected.size < 12) {
+          selected.add(id);
+          card.classList.add("selected");
+          cb.textContent = "✓";
+        }
+        updateUI();
+      };
+    });
+
+    document.getElementById("pseudo").oninput = updateUI;
+
+    document.getElementById("reset").onclick = () => {
+      selected.clear();
+      document.querySelectorAll(".game").forEach(el => {
+        el.classList.remove("selected");
+        el.querySelector(".checkbox").textContent = "";
+      });
+      updateUI();
+    };
+
+    // Video modal - skip placeholder
+    document.querySelectorAll(".thumb").forEach(thumb => {
+      thumb.onclick = () => {
+        const id = thumb.dataset.id;
+        if (id === "placeholder") {
+          alert(currentLang === "fr" ? "Trailer pas encore disponible" : "Trailer not available yet");
+          return;
+        }
+        document.getElementById("modalIframe").src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+        document.getElementById("videoModal").style.display = "flex";
+      };
+    });
+    document.getElementById("closeModal").onclick = () => {
+      document.getElementById("videoModal").style.display = "none";
+      document.getElementById("modalIframe").src = "";
+    };
+
+    // Close modal when clicking outside the video
+    document.getElementById("videoModal").onclick = (e) => {
+      if (e.target.id === "videoModal") {
+        document.getElementById("videoModal").style.display = "none";
+        document.getElementById("modalIframe").src = "";
+      }
+    };
+
+    document.getElementById("generate").onclick = async () => {
+      const pseudo = document.getElementById("pseudo").value.trim();
+      lockedPseudo = pseudo;
+      document.getElementById("sum-pseudo").textContent = lockedPseudo;
+      document.querySelector(".sticky-bar").style.display = "none";
+
+      // === Envoi de la sélection au backend ===
+      const games = Array.from(selected);
+      try {
+        await fetch(API_BASE + "/selection", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ games })
+        });
+      } catch (e) {
+        console.warn("Impossible d'enregistrer la sélection (backend non joignable)", e);
+      }
+
+      // === Récupération des stats ===
+      try {
+        const res = await fetch(API_BASE + "/stats?games=" + games.join(","));
+        if (res.ok) {
+          const data = await res.json();
+          const tbody = document.getElementById("stats-body");
+          tbody.innerHTML = "";
+          games.forEach(id => {
+            const game = gamesData.find(g => g.id === id);
+            const name = game ? game.name : id;
+            const stat = data.stats[id] || { percent: 0, count: 0 };
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${name}</td><td style="text-align:right;font-weight:bold;color:#ffcc00;">${stat.percent}%</td>`;
+            tbody.appendChild(tr);
+          });
+          // Optionnel : afficher le nombre total de sélections
+          const legend = document.getElementById("stats-legend");
+          if (legend && data.total_selections) {
+            legend.textContent = (currentLang === "fr")
+              ? `% de personnes ayant sélectionné ce jeu (sur ${data.total_selections} sélections)`
+              : `% of people who selected this game (out of ${data.total_selections} selections)`;
+          }
+        }
+      } catch (e) {
+        console.warn("Impossible de récupérer les stats", e);
+        const tbody = document.getElementById("stats-body");
+        tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;color:#888;">Stats non disponibles pour le moment</td></tr>`;
+      }
+
+      const list = document.getElementById("sum-list");
+      list.innerHTML = "";
+      const statsContent = document.getElementById("stats-content");
+      statsContent.innerHTML = "";
+      const n = selected.size;
+      const pct = n > 0 ? (100 / n).toFixed(1) : 0;
+      selected.forEach(id => {
+        const game = games.find(g => g.id === id);
+        const li = document.createElement("li");
+        li.textContent = game.name;
+        list.appendChild(li);
+        const statLine = document.createElement("div");
+        statLine.style.cssText = "display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #333;";
+        statLine.innerHTML = `<span>${game.name}</span><strong>${pct}%</strong>`;
+        statsContent.appendChild(statLine);
+      });
+      document.getElementById("selection-page").style.display = "none";
+      document.getElementById("summary").style.display = "block";
+    };
+
+    document.getElementById("back").onclick = () => {
+      document.getElementById("summary").style.display = "none";
+      document.getElementById("selection-page").style.display = "block";
+      document.querySelector(".sticky-bar").style.display = "flex";
+    };
+
+    const scrollBtn = document.getElementById("scrollBtn");
+    scrollBtn.innerHTML = i18n[currentLang].scrollDown;
+
+    window.addEventListener("scroll", () => {
+      const nearBottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 100;
+      const t = i18n[currentLang];
+      scrollBtn.innerHTML = nearBottom ? t.scrollUp : t.scrollDown;
+    });
+
+    scrollBtn.onclick = () => {
+      const nearBottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 150;
+      const t = i18n[currentLang];
+      if (nearBottom) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        scrollBtn.innerHTML = t.scrollDown;
+      } else {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        scrollBtn.innerHTML = t.scrollUp;
+      }
+    };
+
+    document.getElementById("btnFR").onclick = () => { currentLang = "fr"; applyLanguage(); };
+    document.getElementById("btnEN").onclick = () => { currentLang = "en"; applyLanguage(); };
+    applyLanguage();
+    updateUI();
+  </script>
+</body>
+</html>
