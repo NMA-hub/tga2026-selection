@@ -4,13 +4,29 @@ from collections import Counter
 import json
 import os
 import io
-from moviepy.editor import VideoFileClip, TextClip, CompositeVideoClip
+import gdown
 
 app = Flask(__name__)
 CORS(app)
 
 selections = []
 game_counts = Counter()
+
+# --- Téléchargement automatique des vidéos depuis Google Drive ---
+DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1PkBlcRT1sSfgj2BIGTdk_lkrYHu6Fcan"
+ASSETS_DIR = "/opt/render/project/src/assets"
+
+def ensure_assets():
+    if os.path.exists(os.path.join(ASSETS_DIR, "template.mp4")) and os.path.exists(os.path.join(ASSETS_DIR, "premade_clips")):
+        print("Assets déjà présents")
+        return
+    print("Téléchargement des assets depuis Google Drive...")
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    gdown.download_folder(DRIVE_FOLDER_URL, output=ASSETS_DIR, quiet=False, use_cookies=False)
+    print("Téléchargement terminé")
+
+ensure_assets()
+# ------------------------------------------------------------------
 
 @app.route("/")
 def home():
@@ -77,11 +93,11 @@ def generate():
     if not 1 <= n <= 12:
         return jsonify({"error": "Entre 1 et 12 jeux"}), 400
 
-    TEMPLATE = os.environ.get("TEMPLATE_PATH", "/opt/render/project/src/template.mp4")
-    CLIPS_DIR = os.environ.get("CLIPS_DIR", "/opt/render/project/src/premade_clips")
+    TEMPLATE = os.path.join(ASSETS_DIR, "template.mp4")
+    CLIPS_DIR = os.path.join(ASSETS_DIR, "premade_clips")
 
     if not os.path.exists(TEMPLATE):
-        return jsonify({"error": "Template vidéo manquant sur le serveur. À uploader dans le repo."}), 500
+        return jsonify({"error": "Template vidéo manquant. Vérifie le dossier Drive."}), 500
 
     try:
         from generate_logic import generate_card_bytes
