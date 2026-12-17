@@ -100,7 +100,9 @@ def generate():
         return jsonify({"error": "Template vidéo manquant. Vérifie le dossier Drive."}), 500
 
     try:
-        from generate_logic import generate_card_bytes
+        import sys
+sys.path.append(os.path.dirname(__file__))
+from generate_logic import generate_card_bytes
         video_bytes = generate_card_bytes(game_ids, pseudo, TEMPLATE, CLIPS_DIR)
         
         return send_file(
