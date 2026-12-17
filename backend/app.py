@@ -80,7 +80,6 @@ def get_stats():
         "total_selections": total,
         "stats": stats
     })
-
 @app.route("/generate", methods=["POST"])
 def generate():
     data = request.get_json()
@@ -101,8 +100,8 @@ def generate():
 
     try:
         import sys
-sys.path.append(os.path.dirname(__file__))
-from generate_logic import generate_card_bytes
+        sys.path.append(os.path.dirname(__file__))
+        from generate_logic import generate_card_bytes
         video_bytes = generate_card_bytes(game_ids, pseudo, TEMPLATE, CLIPS_DIR)
         
         return send_file(
