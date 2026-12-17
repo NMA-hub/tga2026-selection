@@ -626,6 +626,48 @@
       document.querySelector(".sticky-bar").style.display = "flex";
     };
 
+    document.getElementById("confirm").onclick = async () => {
+      const btn = document.getElementById("confirm");
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = currentLang === "fr" ? "Génération en cours..." : "Generating...";
+
+      const payload = {
+        pseudo: lockedPseudo,
+        games: Array.from(selected)
+      };
+
+      try {
+        const res = await fetch(API_BASE + "/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `carte_${lockedPseudo || "tga2026"}.mp4`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          btn.textContent = currentLang === "fr" ? "Téléchargement lancé !" : "Download started!";
+        } else {
+          throw new Error("Erreur serveur");
+        }
+      } catch (e) {
+        console.error(e);
+        alert(currentLang === "fr" 
+          ? "La génération n'est pas encore disponible. Le backend est en cours de configuration." 
+          : "Generation is not available yet. The backend is still being configured.");
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    };
+
     const scrollBtn = document.getElementById("scrollBtn");
     scrollBtn.innerHTML = i18n[currentLang].scrollDown;
 
