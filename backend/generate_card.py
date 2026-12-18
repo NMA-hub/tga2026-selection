@@ -4,7 +4,7 @@
 
 import os
 import io
-from moviepy.editor import VideoFileClip, TextClip, CompositeVideoClip
+from moviepy import VideoFileClip, TextClip, CompositeVideoClip
 
 # Correctif Pillow 10+ / MoviePy
 try:
