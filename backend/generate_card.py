@@ -82,7 +82,6 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
         subtitle_text,
         fontsize=56,
         color='white',
-        font='DejaVu-Sans-Bold',
         stroke_color='black',
         stroke_width=1,
         size=(None, 100)
@@ -115,7 +114,6 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
             color='white',
             stroke_color='black',
             stroke_width=2,
-            font='DejaVu-Sans-Bold',
             size=(clip_w - 20, 80),
             method='caption'
         ).with_position((pos_x + 10, max(20, pos_y - 65))).with_duration(30)
