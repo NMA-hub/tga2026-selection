@@ -80,7 +80,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
     subtitle_text = f"La sélection de {pseudo}" if lang == "fr" else f"{pseudo}'s selection"
     subtitle = TextClip(
         subtitle_text,
-        fontsize=56,
+        font_size=56,
         color='white',
         stroke_color='black',
         stroke_width=1,
@@ -110,7 +110,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
 
         title_clip = TextClip(
             title_text,
-            fontsize=base_font,
+            font_size=base_font,
             color='white',
             stroke_color='black',
             stroke_width=2,
