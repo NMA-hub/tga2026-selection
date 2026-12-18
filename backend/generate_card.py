@@ -6,6 +6,14 @@ import os
 import io
 from moviepy.editor import VideoFileClip, TextClip, CompositeVideoClip
 
+# Correctif Pillow 10+ / MoviePy
+try:
+    from PIL import Image
+    if not hasattr(Image, "ANTIALIAS"):
+        Image.ANTIALIAS = Image.Resampling.LANCZOS
+except Exception:
+    pass
+
 OUTPUT_SIZE = (1080, 1920)
 
 # Dictionnaire des jeux pour l'affichage

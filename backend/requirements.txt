@@ -3,4 +3,4 @@ flask-cors
 gunicorn
 gdown
 moviepy
-Pillow==9.5.0
+Pillow
