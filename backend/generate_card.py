@@ -4,6 +4,7 @@
 
 import os
 import io
+import tempfile
 from moviepy import VideoFileClip, TextClip, CompositeVideoClip
 
 # Correctif Pillow 10+ / MoviePy
@@ -121,7 +122,15 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
 
     final = CompositeVideoClip(clips, size=OUTPUT_SIZE)
 
-    buf = io.BytesIO()
-    final.write_videofile(buf, fps=24, codec='libx264', audio_codec='aac', logger=None)
-    buf.seek(0)
-    return buf.read()
+    # Écriture dans un fichier temporaire
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    try:
+        final.write_videofile(tmp_path, fps=24, codec='libx264', audio_codec='aac', logger=None)
+        with open(tmp_path, "rb") as f:
+            data = f.read()
+        return data
+    finally:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
