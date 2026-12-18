@@ -20,14 +20,14 @@ def download_files():
     # Template
     if not os.path.exists("template.mp4"):
         print("Téléchargement template...")
-        gdown.download(LINKS["template"], "template.mp4", quiet=False, fuzzy=True)
+        gdown.download(LINKS["template"], "template.mp4", quiet=False)
     
     # Clips
     for name in ["c2135", "besiege-together", "fall-of-sil-myrrah"]:
         path = f"premade_clips/{name}.mp4"
         if not os.path.exists(path):
             print(f"Téléchargement {name}...")
-            gdown.download(LINKS[name], path, quiet=False, fuzzy=True)
+            gdown.download(LINKS[name], path, quiet=False)
 
 download_files()
 
