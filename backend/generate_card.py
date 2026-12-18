@@ -75,7 +75,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
     pseudo = str(pseudo)[:18].strip() or "Joueur"
     n = len(selected_ids)
 
-    base = VideoFileClip(template_path).resized(OUTPUT_SIZE).set_duration(30)
+    base = VideoFileClip(template_path).resized(OUTPUT_SIZE).with_duration(30)
 
     subtitle_text = f"La sélection de {pseudo}" if lang == "fr" else f"{pseudo}'s selection"
     subtitle = TextClip(
@@ -86,7 +86,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
         stroke_color='black',
         stroke_width=1,
         size=(None, 100)
-    ).set_position(('center', 100)).set_duration(30)
+    ).with_position(('center', 100)).with_duration(30)
 
     clips = [base, subtitle]
     positions = get_layout(n)
@@ -102,7 +102,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
         clip = clip.resized(width=clip_w)
         pos_x = int(OUTPUT_SIZE[0] * (x - w/2))
         pos_y = int(OUTPUT_SIZE[1] * (y - h/2))
-        clip = clip.set_position((pos_x, pos_y)).set_duration(30)
+        clip = clip.with_position((pos_x, pos_y)).with_duration(30)
         clips.append(clip)
 
         game_name = GAMES.get(game_id, game_id.replace("-", " ").title())
@@ -118,7 +118,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
             font='DejaVu-Sans-Bold',
             size=(clip_w - 20, 80),
             method='caption'
-        ).set_position((pos_x + 10, max(20, pos_y - 65))).set_duration(30)
+        ).with_position((pos_x + 10, max(20, pos_y - 65))).with_duration(30)
         clips.append(title_clip)
 
     final = CompositeVideoClip(clips, size=OUTPUT_SIZE)
