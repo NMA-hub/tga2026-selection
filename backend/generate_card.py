@@ -75,7 +75,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
     pseudo = str(pseudo)[:18].strip() or "Joueur"
     n = len(selected_ids)
 
-    base = VideoFileClip(template_path).resize(OUTPUT_SIZE).set_duration(30)
+    base = VideoFileClip(template_path).resized(OUTPUT_SIZE).set_duration(30)
 
     subtitle_text = f"La sélection de {pseudo}" if lang == "fr" else f"{pseudo}'s selection"
     subtitle = TextClip(
@@ -99,7 +99,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
         clip = VideoFileClip(path)
         x, y, w, h = positions[idx]
         clip_w = int(OUTPUT_SIZE[0] * w)
-        clip = clip.resize(width=clip_w)
+        clip = clip.resized(width=clip_w)
         pos_x = int(OUTPUT_SIZE[0] * (x - w/2))
         pos_y = int(OUTPUT_SIZE[1] * (y - h/2))
         clip = clip.set_position((pos_x, pos_y)).set_duration(30)
