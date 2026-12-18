@@ -8,6 +8,13 @@ from moviepy.editor import VideoFileClip, TextClip, CompositeVideoClip
 
 OUTPUT_SIZE = (1080, 1920)
 
+# Dictionnaire des jeux pour l'affichage
+GAMES = {
+    "c2135": "C2135",
+    "besiege-together": "Besiege Together",
+    "fall-of-sil-myrrah": "The Fall of Sil Myrrah",
+}
+
 def get_layout(n):
     if n == 1:
         return [(0.5, 0.58, 0.85, 0.48)]
@@ -76,8 +83,6 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
     clips = [base, subtitle]
     positions = get_layout(n)
 
-    game_names = {}
-
     for idx, game_id in enumerate(selected_ids):
         path = os.path.join(clips_dir, f"{game_id}.mp4")
         if not os.path.exists(path):
@@ -92,7 +97,7 @@ def generate_card_bytes(selected_ids, pseudo, template_path, clips_dir, lang="fr
         clip = clip.set_position((pos_x, pos_y)).set_duration(30)
         clips.append(clip)
 
-        game_name = game_names.get(game_id, game_id.replace("-", " ").title())
+        game_name = GAMES.get(game_id, game_id.replace("-", " ").title())
         title_text = f"★ {game_name}"
         base_font = 42 if len(title_text) <= 22 else (36 if len(title_text) <= 28 else 32)
 

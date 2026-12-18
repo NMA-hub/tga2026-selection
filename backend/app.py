@@ -1,37 +1,33 @@
 from flask import Flask, request, send_file, jsonify, render_template_string
 import os
-import tempfile
-import requests
-from generate_card import generate_card, GAMES
+import io
+import gdown
+from generate_card import generate_card_bytes, GAMES
 
 app = Flask(__name__)
 
-# Remplace par tes vrais liens Drive
+# Remplace par tes vrais liens Drive (format partage)
 LINKS = {
     "template": "https://drive.google.com/file/d/13YTwEb_2tL9fcIhu7VIruxhsJtj7DSDs/view?usp=sharing",
     "c2135": "https://drive.google.com/file/d/1hjnRohqfE62fFS1RzVAejHxxeE0gWgTV/view?usp=share_link",
     "besiege-together": "https://drive.google.com/file/d/1rl1nF1IqdwgfZ31hicWDcltCpxgLm9aR/view?usp=share_link",
-    "fall-of-sil-myrrah": "https://drive.google.com/file/d/13YTwEb_2tL9fcIhu7VIruxhsJtj7DSDs/view?usp=sharing",
+    "fall-of-sil-myrrah": "https://drive.google.com/file/d/1ErXAnNIzijmzMjBZ8JV5PgZd7DuIRhbX/view?usp=sharing",  # ← vérifie ce lien
 }
 
 def download_files():
     os.makedirs("premade_clips", exist_ok=True)
+    
     # Template
     if not os.path.exists("template.mp4"):
         print("Téléchargement template...")
-        r = requests.get(LINKS["template"], stream=True)
-        with open("template.mp4", "wb") as f:
-            for chunk in r.iter_content(8192):
-                f.write(chunk)
+        gdown.download(LINKS["template"], "template.mp4", quiet=False, fuzzy=True)
+    
     # Clips
     for name in ["c2135", "besiege-together", "fall-of-sil-myrrah"]:
         path = f"premade_clips/{name}.mp4"
         if not os.path.exists(path):
             print(f"Téléchargement {name}...")
-            r = requests.get(LINKS[name], stream=True)
-            with open(path, "wb") as f:
-                for chunk in r.iter_content(8192):
-                    f.write(chunk)
+            gdown.download(LINKS[name], path, quiet=False, fuzzy=True)
 
 download_files()
 
@@ -99,11 +95,20 @@ def generate():
     games = data.get("games", [])
     if not 1 <= len(games) <= 3:
         return "1 à 3 jeux", 400
-    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
-        path = tmp.name
+
     try:
-        generate_card(games, data.get("pseudo", "Joueur"), path)
-        return send_file(path, as_attachment=True, download_name="carte.mp4")
+        video_bytes = generate_card_bytes(
+            selected_ids=games,
+            pseudo=data.get("pseudo", "Joueur"),
+            template_path="template.mp4",
+            clips_dir="premade_clips"
+        )
+        return send_file(
+            io.BytesIO(video_bytes),
+            mimetype="video/mp4",
+            as_attachment=True,
+            download_name="carte.mp4"
+        )
     except Exception as e:
         return str(e), 500
 
